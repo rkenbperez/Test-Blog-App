@@ -1,0 +1,133 @@
+{% extends "base.html" %} {% block title %}Home{% endblock %} {% block content
+%}
+<!-- Main header for the posts page -->
+<h1 align="center">{% block header %}Posts{% endblock %}</h1>
+<!-- Container for all posts -->
+<div id="posts">
+  <!-- Loop through each post in the posts list -->
+  {% for post in posts %}
+  <div class="card border-dark">
+    <!-- Post header with author's username and options -->
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <!-- Link to the post author's profile -->
+      <a href="/posts/{{post.user.username}}">{{post.user.username}}</a>
+      <!-- Dropdown menu for post options like delete -->
+      <div class="d-flex align-items-center">
+        {{ post.likes|length }}
+        {% if user.id in post.likes|map(attribute="author")|list %}
+        <a href="/like-post/{{post.id}}"><i class="fa-solid fa-thumbs-up text-primary"></i></a>
+        {% else %}
+        <a href="/like-post/{{post.id}}"><i class="fa-regular fa-thumbs-up"></i></a>
+        {% endif %}
+
+        <!-- Check if the current user is the author of the post -->
+      {% if user.id == post.author %}
+        <div class="btn-group">
+          <button
+            type="button"
+            class="btn btn-sm btn-primary dropdown-toggle"
+            data-bs-toggle="dropdown"
+          ></button>
+          <ul class="dropdown-menu">
+            <li>
+              <!-- Link to delete the post -->
+              <a href="/delete-post/{{post.id}}" class="dropdown-item">Delete</a>
+            </li>
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    <!-- Post content area -->
+    <div class="card-body">
+      <!-- Display the post text -->
+      <div class="card-text">{{post.text}}</div>
+      <br />
+      <!-- Collapsible section for comments on the post -->
+      <div class="collapse" id="comments-{{post.id}}">
+        <div class="card">
+          <div class="card-body" id="comments-expanded-{{post.id}}">
+            <!-- Loop through each comment on the post -->
+            {% for comment in post.comments %}
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <!-- Link to the comment author's profile and the comment text -->
+                <a href="/posts/{{comment.user.username}}"
+                  >{{comment.user.username}}</a
+                >: {{comment.text}}
+              </div>
+              <div>
+                <!-- Display the date the comment was created -->
+                <small class="text-muted"> {{comment.date_created}}</small>
+                <!-- Check if the current user is the comment author or post author -->
+                {% if user.id == comment.author or user.id == post.author %}
+                <!-- Dropdown menu for comment options like delete -->
+                <div class="btn-group">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary dropdown-toggle"
+                    data-bs-toggle="dropdown"
+                  ></button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <!-- Link to delete the comment -->
+                      <a
+                        href="/delete-comment/{{comment.id}}"
+                        class="dropdown-item"
+                        >Delete</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <!-- Section showing comment count or no comments message -->
+      <p class="card-text">
+        {% if post.comments|length > 0 %}
+        <!-- Link to toggle viewing comments -->
+        <a data-bs-toggle="collapse" href="#comments-{{post.id}}" role="button" aria-expanded="false" aria-controls="comments-{{post.id}}">
+          <small>View {{post.comments|length}} Comments</small>
+        </a>
+        {% else %}
+        <!-- Message shown when there are no comments -->
+        <small class="text-muted">No Comments</small>
+        {% endif %}
+      </p>
+      <!-- Form to add a new comment to the post -->
+      <form
+        class="input-group mb-3"
+        method="POST"
+        action="/create-comment/{{post.id}}"
+      >
+        <!-- Input for the comment text -->
+        <input
+          type="text"
+          id="text"
+          name="text"
+          class="form-control"
+          placeholder="Comment something!"
+        />
+        <!-- Submit button for the comment -->
+        <button type="submit" class="btn btn-primary">Comment</button>
+      </form>
+    </div>
+    <!-- Footer showing the date the post was created -->
+    <div class="card-footer text-muted">{{post.date_created}}</div>
+  </div>
+  <br /> {% endfor %}
+</div>
+<!-- Footer section with button to create a new post -->
+{% block footer %}
+<div align="center">
+  <a href="/create-post"
+    ><button type="button" class="btn btn-primary btn-lg">
+      Create a Post
+    </button></a
+  >
+</div>
+{% endblock %} {% endblock %}
